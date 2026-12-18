@@ -8,7 +8,7 @@ from vault.files import process
 
 def test_directory(tmp_path: Path) -> None:
     source = tmp_path / "source"
-    (source / "пустая").mkdir(parents=True)
+    (source / "café").mkdir(parents=True)
     (source / "a").write_bytes(b"hello")
     box = tmp_path / "box"
     output = tmp_path / "folder.zip"
@@ -16,7 +16,7 @@ def test_directory(tmp_path: Path) -> None:
     process("decrypt", box, output, "pw")
     with ZipFile(output) as archive:
         assert archive.read("a") == b"hello"
-        assert archive.getinfo("пустая/").is_dir()
+        assert archive.getinfo("café/").is_dir()
 
 
 def test_link_rejected(tmp_path: Path) -> None:

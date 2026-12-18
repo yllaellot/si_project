@@ -6,9 +6,9 @@ from vault.files import process
 
 
 def _new_password() -> str:
-    password = getpass("Новый пароль: ")
-    if password != getpass("Повторите пароль: "):
-        raise ValueError("Пароли не совпадают")
+    password = getpass("New password: ")
+    if password != getpass("Confirm password: "):
+        raise ValueError("Passwords do not match")
     return password
 
 
@@ -25,7 +25,9 @@ def main() -> None:
     args = parser.parse_args()
     try:
         password = (
-            _new_password() if args.action == "encrypt" else getpass("Пароль: ")
+            _new_password()
+            if args.action == "encrypt"
+            else getpass("Password: ")
         )
         new = _new_password() if args.action == "passwd" else ""
         process(args.action, args.source, args.target, password, new)

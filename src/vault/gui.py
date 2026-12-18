@@ -17,20 +17,20 @@ from vault.files import process
 
 def _password(window: QWidget, prompt: str) -> str:
     value, ok = QInputDialog.getText(
-        window, "Файловый сейф", prompt, QLineEdit.EchoMode.Password
+        window, "File Vault", prompt, QLineEdit.EchoMode.Password
     )
     if not ok:
         raise InterruptedError
     if not value:
-        raise ValueError("Введите непустой пароль")
+        raise ValueError("Enter a nonempty password")
     return value
 
 
 def run(window: QWidget, action: str) -> None:
     if action == "folder":
-        path = QFileDialog.getExistingDirectory(window, "Выберите папку")
+        path = QFileDialog.getExistingDirectory(window, "Select a folder")
     else:
-        path, _ = QFileDialog.getOpenFileName(window, "Выберите файл")
+        path, _ = QFileDialog.getOpenFileName(window, "Select a file")
     if not path:
         return
     source = Path(path)
@@ -43,7 +43,7 @@ def run(window: QWidget, action: str) -> None:
         else:
             suggested = path + (".zip.vlt" if action == "folder" else ".vlt")
         output, _ = QFileDialog.getSaveFileName(
-            window, "Сохранить в новый файл", suggested
+            window, "Save to a new file", suggested
         )
         if not output:
             return
@@ -52,40 +52,42 @@ def run(window: QWidget, action: str) -> None:
     try:
         if action == "folder":
             action = "encrypt"
-        old = "" if action == "encrypt" else _password(window, "Пароль")
+        old = "" if action == "encrypt" else _password(window, "Password")
         new = ""
         if action != "decrypt":
-            new = _password(window, "Новый пароль")
-            if new != _password(window, "Повторите пароль"):
-                raise ValueError("Пароли не совпадают")
+            new = _password(window, "New password")
+            if new != _password(window, "Confirm password"):
+                raise ValueError("Passwords do not match")
         process(action, source, target, old or new, new)
     except InterruptedError:
         return
     except (OSError, ValueError, OverflowError) as error:
-        QMessageBox.warning(window, "Операция не выполнена", str(error))
+        QMessageBox.warning(window, "Operation failed", str(error))
         return
-    message = f"Создан файл {target}" if target else "Пароль изменён"
-    QMessageBox.information(window, "Готово", message)
+    message = f"Created {target}" if target else "Password changed"
+    QMessageBox.information(window, "Done", message)
 
 
 def build_window() -> QWidget:
     window = QWidget()
-    window.setWindowTitle("Файловый сейф")
+    window.setWindowTitle("File Vault")
     layout = QVBoxLayout(window)
     layout.setContentsMargins(24, 24, 24, 24)
     layout.setSpacing(12)
-    layout.addWidget(QLabel("<h2>Файловый сейф</h2>"))
+    layout.addWidget(QLabel("<h2>File Vault</h2>"))
     for action, title in (
-        ("encrypt", "Зашифровать файл"),
-        ("folder", "Зашифровать папку"),
-        ("decrypt", "Расшифровать"),
-        ("passwd", "Сменить пароль"),
+        ("encrypt", "Encrypt file"),
+        ("folder", "Encrypt folder"),
+        ("decrypt", "Decrypt"),
+        ("passwd", "Change password"),
     ):
         button = QPushButton(title)
         button.setMinimumHeight(38)
         button.clicked.connect(lambda checked=False, a=action: run(window, a))
         layout.addWidget(button)
-    layout.addWidget(QLabel("Исходники сохраняются. Папки вернутся как ZIP."))
+    layout.addWidget(
+        QLabel("Originals are kept. Folders decrypt to ZIP files.")
+    )
     return window
 
 

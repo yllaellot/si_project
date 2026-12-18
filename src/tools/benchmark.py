@@ -1,5 +1,3 @@
-"""Compare in-memory encryption without password derivation or file I/O."""
-
 from os import urandom
 from statistics import median
 from time import perf_counter_ns
@@ -8,9 +6,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM, ChaCha20Poly1305
 
 
 def measure(size: int, repeats: int = 11) -> dict[str, float]:
-    """Return median throughput in MiB/s for a message of size bytes."""
     if size <= 0 or repeats <= 0:
-        raise ValueError("Размер и число повторов должны быть положительными")
+        raise ValueError("Size and repeats must be positive")
     data = urandom(size)
     speeds = {}
     for algorithm in (AESGCM, ChaCha20Poly1305):

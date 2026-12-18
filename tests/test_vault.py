@@ -9,9 +9,9 @@ from vault.cli import main
 
 @pytest.mark.parametrize("data", [b"", bytes(range(256))])
 def test_round_trip(data: bytes) -> None:
-    blob = encrypt(data, "пароль")
-    assert blob != encrypt(data, "пароль")
-    assert decrypt(blob, "пароль") == data
+    blob = encrypt(data, "pässword")
+    assert blob != encrypt(data, "pässword")
+    assert decrypt(blob, "pässword") == data
 
 
 def test_password_change() -> None:

@@ -1,5 +1,3 @@
-"""Time real file operations in an isolated process per size."""
-
 import json
 import subprocess
 import sys
@@ -35,7 +33,7 @@ def _trial(size: int, repeats: int) -> list[float | None]:
             end = perf_counter_ns()
             times.append(((encrypted - start) / 1e6, (end - encrypted) / 1e6))
             if not cmp(source, restored, shallow=False):
-                raise ValueError("Данные после расшифрования отличаются")
+                raise ValueError("Decrypted data differs from the original")
             box.unlink()
             restored.unlink()
         enc, dec = zip(*times[1:], strict=True)
@@ -44,7 +42,7 @@ def _trial(size: int, repeats: int) -> list[float | None]:
 
 def measure_files(size: int, repeats: int = 5) -> list[float | None]:
     if size <= 0 or repeats <= 0:
-        raise ValueError("Размер и число повторов должны быть положительными")
+        raise ValueError("Size and repeats must be positive")
     command = [sys.executable, "-m", "tools.files", str(size), str(repeats)]
     return json.loads(subprocess.check_output(command))
 

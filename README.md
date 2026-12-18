@@ -1,15 +1,16 @@
-# Файловый сейф
+# File Vault
 
-Учебный проект по защите информации, тема №28. Нужны Python 3.12+ и uv.
-Все команды выполняются из корня репозитория.
+A file encryption project for the Information Security course (topic 28).
+Requires Python 3.12 or later and uv. Run commands from the repository root.
 
-## Запуск
+## Getting started
 
-Для графического интерфейса выполните `uv run --extra gui vault-gui`.
-Выберите операцию, исходный файл и новый путь для результата.
-Пароль восстановить нельзя.
+Run `uv run --extra gui vault-gui` to open the desktop app. Choose an action,
+select a file or folder, and pick a new output path. Keep your password safe.
+There is no password recovery option.
 
-Пример для терминала с файлом `notes.txt` и папкой `photos`:
+The same operations are available in the terminal. These examples use a file
+named `notes.txt` and a folder named `photos`.
 
 ```sh
 uv run vault encrypt notes.txt notes.vlt
@@ -19,31 +20,31 @@ uv run vault encrypt photos photos.zip.vlt
 uv run vault decrypt photos.zip.vlt photos.zip
 ```
 
-Пароль вводится в терминале. Исходники остаются на диске.
-При шифровании и расшифровании нужен новый путь для результата.
-Папка восстанавливается как ZIP без автоматической распаковки.
-Ссылки внутри папок не поддерживаются.
+Enter passwords when prompted. Encryption and decryption keep the original
+and refuse to overwrite existing files. Folders decrypt to ZIP archives.
+Extract them separately. Folders containing symbolic links are unsupported.
 
-## Как защищены данные
+## How it works
 
-Каждый файл получает случайный ключ AES-256-GCM. В заголовке хранится
-его зашифрованная копия. Ключ для её защиты выводится из пароля через
-Argon2id со случайной солью. При неверном пароле или изменении данных
-проверка целостности завершается ошибкой до записи результата.
+Each file gets a random AES-256-GCM key. The header stores an encrypted copy
+of that key. File Vault derives the wrapping key from the password and a
+random salt using Argon2id. A wrong password or damaged ciphertext fails
+authentication before the app writes any output.
 
-Смена пароля проверяет весь файл и заменяет его на месте. Меняется
-защита ключа, сам ключ остаётся прежним. Старые копии по-прежнему
-открываются старым паролем. Если прежний ключ скомпрометирован,
-следует расшифровать файл и зашифровать его заново.
+Changing the password verifies the entire file and replaces it in place.
+It protects the same file key with a new password. Older copies still open
+with the old password. If the file key was exposed, decrypt the file and
+encrypt it again to generate a fresh key.
 
-Размер данных виден. Для работы файл или ZIP целиком помещается в память.
-Для записи нового файла нужны жёсткие ссылки на целевой файловой системе.
-Учебный прототип не проходил независимый аудит.
+File sizes remain visible. The entire file or ZIP archive must fit in memory.
+The destination file system must support hard links. This educational
+prototype has not undergone an independent security audit.
 
-## Отчёт и проверки
+## Report and checks
 
-[report.ipynb](report.ipynb) содержит результаты и графики. Повторный запуск
-обновляет их на текущей машине. Пик памяти измеряется только в Linux.
+[report.ipynb](report.ipynb) includes benchmark results and plots. Rerunning
+the notebook refreshes the results for your machine. Peak memory readings
+are available only on Linux.
 
 ```sh
 uv run --locked --group report jupyter execute --inplace report.ipynb

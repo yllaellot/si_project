@@ -1,5 +1,3 @@
-"""File operations shared by the console and desktop interfaces."""
-
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -20,7 +18,7 @@ def _pack(folder: Path) -> bytes:
             for name in dirs + files:
                 path = root / name
                 if path.is_symlink() or not (path.is_dir() or path.is_file()):
-                    raise ValueError(f"Недопустимый элемент папки — {path}")
+                    raise ValueError(f"Unsupported entry: {path}")
                 archive.write(path, path.relative_to(folder))
     return buffer.getvalue()
 
@@ -33,13 +31,13 @@ def process(
     new_password: str = "",
 ) -> None:
     if source.is_symlink():
-        raise ValueError("Укажите файл или папку напрямую, без ссылки")
+        raise ValueError("Select a file or folder, not a symlink")
     if action == "passwd":
         target = source
     elif target is None:
-        raise ValueError("Укажите путь для результата")
+        raise ValueError("Specify an output path")
     elif target.exists():
-        raise FileExistsError(f"Файл уже существует — {target}")
+        raise FileExistsError(f"File already exists: {target}")
 
     try:
         if action == "encrypt":
@@ -52,9 +50,9 @@ def process(
                 source.read_bytes(), password, new_password
             )
         else:
-            raise ValueError("Неизвестная операция")
+            raise ValueError("Unknown operation")
     except InvalidTag:
-        raise ValueError("Неверный пароль или файл повреждён") from None
+        raise ValueError("Wrong password or damaged file") from None
 
     with TemporaryDirectory(dir=target.parent) as directory:
         tmp = Path(directory) / "output"

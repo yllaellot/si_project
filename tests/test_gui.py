@@ -36,8 +36,8 @@ def test_buttons(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
             gui.QMessageBox, name, lambda *args: messages.append(args[1])
         )
     buttons = {b.text(): b for b in window.findChildren(QPushButton)}
-    for title in ("Зашифровать файл", "Сменить пароль", "Расшифровать"):
+    for title in ("Encrypt file", "Change password", "Decrypt"):
         buttons[title].click()
     window.close()
-    assert messages == ["Готово"] * 3
+    assert messages == ["Done"] * 3
     assert result.read_bytes() == source.read_bytes()
