@@ -1,11 +1,8 @@
 from argparse import ArgumentParser
 from getpass import getpass
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
-from cryptography.exceptions import InvalidTag
-
-from vault import change_password, decrypt, encrypt
+from vault.files import process
 
 
 def _new_password() -> str:
@@ -24,27 +21,13 @@ def main() -> None:
         if action != "passwd":
             command.add_argument("target", type=Path)
 
+    parser.set_defaults(target=None)
     args = parser.parse_args()
     try:
-        data = args.source.read_bytes()
-        if args.action == "encrypt":
-            result = encrypt(data, _new_password())
-        elif args.action == "decrypt":
-            result = decrypt(data, getpass("Пароль: "))
-        else:
-            old = getpass("Текущий пароль: ")
-            result = change_password(data, old, _new_password())
-
-        target = args.source if args.action == "passwd" else args.target
-        with TemporaryDirectory(dir=target.parent) as directory:
-            tmp = Path(directory) / "output"
-            tmp.touch(mode=0o600)
-            tmp.write_bytes(result)
-            if args.action == "passwd":
-                tmp.replace(target)
-            else:
-                target.hardlink_to(tmp)
-    except InvalidTag:
-        parser.error("Неверный пароль или файл повреждён")
+        password = (
+            _new_password() if args.action == "encrypt" else getpass("Пароль: ")
+        )
+        new = _new_password() if args.action == "passwd" else ""
+        process(args.action, args.source, args.target, password, new)
     except (OSError, ValueError, OverflowError) as error:
         parser.error(str(error))
